@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBC CNF Mock Test</title>
+<style>
+:root {
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(135deg, #eef4ff 0%, var(--bg) 100%);
+  color: var(--text);
+  padding: 24px;
+}
+
+.app-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.hero {
+  padding: 24px 28px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, #eff6ff 0%, #f9fbff 100%);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hero h2 {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#quiz {
+  padding: 20px 28px 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.topic-section {
+  display: grid;
+  gap: 12px;
+}
+
+.topic-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--accent);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--accent-soft);
+}
+
+.topic-questions {
+  display: grid;
+  gap: 16px;
+}
+
+.question {
+  background: #fcfdff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.question-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.q-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.question p {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.option:hover {
+  border-color: var(--accent);
+  background: #f8fbff;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.18);
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.result {
+  min-height: 24px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.quiz-progress {
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.nav-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.next-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.summary-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f8fbff;
+}
+
+.summary-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.summary-list {
+  display: grid;
+  gap: 8px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid var(--border);
+}
+
+.summary-label {
+  font-weight: 600;
+}
+
+.summary-value {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.correct { color: var(--success); }
+.wrong { color: var(--danger); }
+
+.review-item {
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.review-item:hover {
+  background: #f0f9ff !important;
+  border-color: var(--accent) !important;
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0;
+  box-shadow: none;
+  min-width: auto;
+}
+
+.modal-close:hover {
+  color: var(--text);
+  transform: none;
+}
+
+.answer-section {
+  margin: 16px 0;
+}
+
+.answer-label {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.answer-option {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: #f9fafb;
+  margin-bottom: 8px;
+  font-weight: 500;
+  word-wrap: break-word;
+}
+
+.answer-option.user-answer {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.answer-option.correct-answer {
+  border-color: var(--success);
+  background: #dcfce7;
+  color: var(--success);
+}
+
+.answer-option.wrong-answer {
+  border-color: var(--danger);
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .hero, #quiz { padding-left: 16px; padding-right: 16px; }
+  .hero h2 { font-size: 1.4rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-shell">
+  <header class="hero">
+    <p class="eyebrow">Nokia SBC CNF</p>
+    <h2>🧪 Timed Mock Test</h2>
+    <p class="subtitle">Each time the page loads, 20 random questions are selected from the full list for you to practice.</p>
+  </header>
+
+  <div id="quiz"></div>
+  <div id="summary" class="summary-card" hidden></div>
+</div>
+
+<div id="reviewModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle">Question Details</h3>
+      <button class="modal-close" onclick="closeReviewModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+
+const quizQuestions = [
+{ q: "1. Default route interface in SBC CNF pods?", options: ["net1","eth0","lo","gre0"], answer: 1 },
+{ q: "2. Command that shows routing rules?", options: ["ip addr","ip route","ip rule","netstat"], answer: 2 },
+{ q: "3. Purpose of source-based routing?", options: ["Security","Load balancing","Route by source IP","Reduce latency"], answer: 2 },
+{ q: "4. Route table used in CFED example?", options: ["100","200","300","400"], answer: 1 },
+{ q: "5. Command to show route table 200?", options: ["ip route","ip route show table 200","route -n","netstat -r"], answer: 1 },
+{ q: "6. What happens without source IP in ping outside subnet?", options: ["Works","Fails","Partially works","Loops"], answer: 1 },
+{ q: "7. Curl command must include?", options: ["port","timeout","source IP","protocol"], answer: 2 },
+{ q: "8. Command for network monitoring AFED?", options: ["tcpdump","vppctl show sbc netmon","ping","trace"], answer: 1 },
+{ q: "9. Connectivity file path?", options: ["/var/log","/netinfra/netmon/netmon.state","/tmp","/etc"], answer: 1 },
+{ q: "10. sbctools script for connectivity?", options: ["sbc_status","netmon_status","diam_status","get_act_pod"], answer: 1 },
+{ q: "11. CNF recovery tool purpose?", options: ["Backup","Monitoring","Detect & recover issues","Routing"], answer: 2 },
+{ q: "12. Option -d means?", options: ["Delete","Deploy","Dry run","Debug"], answer: 2 },
+{ q: "13. Option -e means?", options: ["Error","Extra","Extended checks","External"], answer: 2 },
+{ q: "14. Tool can recover?", options: ["Pods","DB only","Routes only","CPU"], answer: 0 },
+{ q: "15. Tool checks diameter connections?", options: ["Yes","No","Only partial","Only SIP"], answer: 0 },
+{ q: "16. Pod memory volume type?", options: ["HostPath","NFS","EmptyDir Memory","Disk"], answer: 2 },
+{ q: "17. Storing large files causes?", options: ["CPU spike","OOM","Latency","Packet loss"], answer: 1 },
+{ q: "18. OOM results in?", options: ["Restart","Suspend","Error log","Timeout"], answer: 0 },
+{ q: "19. Command to see memory usage?", options: ["kubectl top pods","top","htop","free"], answer: 0 },
+{ q: "20. Example large file risk?", options: ["log file","config","pcap","yaml"], answer: 2 },
+{ q: "21. Signalling DB?", options: ["Redis","etcd","Mongo","MySQL"], answer: 1 },
+{ q: "22. credstatus 0 means?", options: ["Down","Standby","Active","Error"], answer: 2 },
+{ q: "23. credstatus 1 means?", options: ["Active","Standby","Failed","Down"], answer: 1 },
+{ q: "24. Command to fetch data?", options: ["kubectl","etcdctl","curl","netstat"], answer: 1 },
+{ q: "25. Script to show signalling status?", options: ["sbc_status","diam_status","netmon","tcpdump"], answer: 0 },
+{ q: "26. Script to get active pod?", options: ["get_act_pod","sbc_status","diam_status","netmon"], answer: 0 },
+{ q: "27. Media status tool?", options: ["SCM CLI","etcd","curl","ping"], answer: 0 },
+{ q: "28. Media check command?", options: ["view node","show ip","netstat","vppctl"], answer: 0 },
+{ q: "29. Automation script for media?", options: ["run_media_cmd","netmon","sbc_status","diam_status"], answer: 0 },
+{ q: "30. Active SCM node id?", options: ["10 or 11","1 or 2","0 or 1","20 or 21"], answer: 0 },
+{ q: "31. kFEPH location in CNF?", options: ["Kernel","VPP","NIC","DB"], answer: 1 },
+{ q: "32. VPP stands for?", options: ["Virtual Packet Path","Vector Packet Processing","Virtual Processing","Packet Processor"], answer: 1 },
+{ q: "33. vppctl runs where?", options: ["Host","AFED/PFED pod","DB","CLI agent"], answer: 1 },
+{ q: "34. Command to show active state?", options: ["vppctl show sbc active","vppctl show ip","vppctl stat","vppctl status"], answer: 0 },
+{ q: "35. Command to show proxy?", options: ["vppctl proxy","vppctl show sbc proxy","proxy show","show proxy"], answer: 1 },
+{ q: "36. Show subnet command?", options: ["vppctl show sbc subnet","vppctl show route","ip subnet","show ip"], answer: 0 },
+{ q: "37. Show interface MAC?", options: ["vppctl show interface","ip addr","ifconfig","arp"], answer: 0 },
+{ q: "38. Show ARP table?", options: ["vppctl show ip neighbor","arp","ip neigh","netstat"], answer: 0 },
+{ q: "39. GRE info command?", options: ["vppctl show sbc tunnel","show gre","ip tunnel","route"], answer: 0 },
+{ q: "40. Backend config viewing?", options: ["vppctl show sbc bc","bc show","show backend","config show"], answer: 0 },
+{ q: "41. Show stats command?", options: ["vppctl show sbc counter","stat","top","usage"], answer: 0 },
+{ q: "42. OutDropUnspecified indicates?", options: ["Packet forwarded","Packet dropped","Success","Retry"], answer: 1 },
+{ q: "43. OutDropL4Error caused by?", options: ["Checksum error","Timeout","DNS","ARP"], answer: 0 },
+{ q: "44. Interval stats command?", options: ["vppctl show sbc counter interval","vppctl stats","interval show","monitor"], answer: 0 },
+{ q: "45. View flows command?", options: ["vppctl show sbc flows","show flow","ip flow","list flows"], answer: 0 },
+{ q: "46. Untrusted interface capture uses?", options: ["tcpdump","vppctl","wireshark","netcat"], answer: 1 },
+{ q: "47. tcpdump usable where?", options: ["Untrusted","Internal only","Nowhere","Both equally"], answer: 1 },
+{ q: "48. Why tcpdump fails on untrusted?", options: ["Permissions","DPDK","Firewall","Kernel"], answer: 1 },
+{ q: "49. Command to add traces?", options: ["vppctl trace add","trace route","capture add","sniff"], answer: 0 },
+{ q: "50. Save trace command?", options: ["vppctl show trace","save trace","write trace","dump trace"], answer: 0 },
+{ q: "51. Retrieve trace command?", options: ["kubectl cp","kubectl get","scp","copy"], answer: 0 },
+{ q: "52. Diameter status tool?", options: ["diam_status","sbc_status","netmon","tcp"], answer: 0 },
+{ q: "53. Diameter port?", options: ["80","443","3868","22"], answer: 2 },
+{ q: "54. SIP trunk tool?", options: ["show_sip_trunks","diam_status","netmon","curl"], answer: 0 },
+{ q: "55. SIP status 1 means?", options: ["Down","Error","In service","Standby"], answer: 2 },
+{ q: "56. SIP status 0 means?", options: ["Active","Standby","Out of service","Blocked"], answer: 2 },
+{ q: "57. SIP command via iomn?", options: ["pCCMa","pCCxe","pCPMa","All"], answer: 3 },
+{ q: "58. Registration data tool?", options: ["get_reg_info","diam_status","netmon","tcpdump"], answer: 0 },
+{ q: "59. CLI command prefix?", options: ["sig cli","kubectl","ssh","curl"], answer: 0 },
+{ q: "60. Registration count command?", options: ["pCIrc","pCIrp","reg show","count"], answer: 0 },
+{ q: "61. TCONF split brain means?", options: ["Both active","Both standby","One down","Normal"], answer: 0 },
+{ q: "62. TCONF state file?", options: ["/tconf/state","/var/tconf/ha.ready","/etc/tconf","/tmp/tconf"], answer: 1 },
+{ q: "63. TCONF CLI port?", options: ["22","8003","8080","443"], answer: 1 },
+{ q: "64. Health command?", options: ["health report","status","check","validate"], answer: 0 },
+{ q: "65. Restconf port?", options: ["8000","22","80","5000"], answer: 0 },
+{ q: "66. Restconf command uses?", options: ["curl","tcp","wget","scp"], answer: 0 },
+{ q: "67. netconf_read tool does?", options: ["Read config","Delete config","Restart","Backup"], answer: 0 },
+{ q: "68. Function backtrace tool?", options: ["addr2line","trace","debug","stack"], answer: 0 },
+{ q: "69. ELF file required?", options: ["Yes","No","Sometimes","Unknown"], answer: 0 },
+{ q: "70. CNCT tool purpose?", options: ["Logging","Health check","Routing","Memory"], answer: 1 },
+{ q: "71. CNCT command?", options: ["health -n","check","status","verify"], answer: 0 },
+{ q: "72. CNCT checks include?", options: ["CPU","Memory","Pods","All"], answer: 3 },
+{ q: "73. PM API port?", options: ["9097","8080","5000","80"], answer: 0 },
+{ q: "74. PM API metric example?", options: ["CPU usage","Packet loss","Routes","DNS"], answer: 0 },
+{ q: "75. PM data retrieved via?", options: ["curl","netstat","ping","trace"], answer: 0 },
+{ q: "76. NGSS pod listens on?", options: ["9097","22","53","80"], answer: 0 },
+{ q: "77. GRE tunnel shows?", options: ["IP pairs","Routes","DNS","Ports"], answer: 0 },
+{ q: "78. Best diagnostic tool for AFED?", options: ["vppctl","tcpdump","ping","traceroute"], answer: 0 },
+{ q: "79. Best overall health tool?", options: ["CNCT","top","curl","ifconfig"], answer: 0 },
+{ q: "80. Split brain impact?", options: ["Normal","Config issue","Performance boost","None"], answer: 1 },
+{ q: "81. vppctl show log displays?", options: ["Logs","Errors","Stats","Traffic"], answer: 0 },
+{ q: "82. vppctl show errors shows?", options: ["Packet errors","CPU","Memory","Routes"], answer: 0 },
+{ q: "83. dpdk-input used for?", options: ["Packet capture","Routing","DNS","Storage"], answer: 0 },
+{ q: "84. virtio-input used in?", options: ["PFED","AFED","CFED","NGSS"], answer: 0 },
+{ q: "85. af-packet-input used in?", options: ["AFED","PFED","CFED","BGC"], answer: 0 },
+{ q: "86. sbctools netmon_status?", options: ["Connectivity check","Pod health","Logs","Memory"], answer: 0 },
+{ q: "87. sbctools diam_status shows?", options: ["Diameter status","SIP status","CPU","Logs"], answer: 0 },
+{ q: "88. sbctools show_sip_trunks?", options: ["SIP trunks","Diameter","Memory","CPU"], answer: 0 },
+{ q: "89. sbctools get_reg_info?", options: ["Registration","Memory","CPU","Routing"], answer: 0 },
+{ q: "90. sbctools search_cid used for?", options: ["Log search","Routing","DNS","Trace"], answer: 0 },
+{ q: "91. sbctools netconf_read?", options: ["Read config","Delete config","Restart","Deploy"], answer: 0 },
+{ q: "92. ipsec issue may cause?", options: ["Drop packets","CPU spike","Memory leak","DNS"], answer: 0 },
+{ q: "93. GRO issue affects?", options: ["TCP checksum","Routing","DNS","Latency"], answer: 0 },
+{ q: "94. flow mismatch causes?", options: ["Drop","Forward","Retry","None"], answer: 0 },
+{ q: "95. Packet drop debug tool?", options: ["vppctl counters","netstat","top","htop"], answer: 0 },
+{ q: "96. Best quick check for routing?", options: ["ip route","top","curl","ps"], answer: 0 },
+{ q: "97. Best check for pod stats?", options: ["kubectl top pods","ip route","trace","curl"], answer: 0 },
+{ q: "98. Active pod identification tool?", options: ["get_act_pod","sbc_status","netmon","trace"], answer: 0 },
+{ q: "99. SIP link OOS leads to?", options: ["Quarantine link","Restart","Delete","Ignore"], answer: 0 },
+{ q: "100. Overall key troubleshooting tool?", options: ["vppctl","ping","ssh","curl"], answer: 0 },
+
+{ q: "101. Which component is used for provisioning via Netconf in SBC CNF?", options: ["tconf pods","CM servers","ZTS GUI","Media pods"], answer: 1 },
+{ q: "102. After CM servers, provisioning data is sent to which component?", options: ["Pods","tconf","ZTS GUI","Kubernetes API"], answer: 1 },
+{ q: "103. Which command is used to list cmserver pods?", options: ["kubectl get pods","oc get pods | grep cmserver","docker ps","oc describe pods"], answer: 1 },
+{ q: "104. Which pod is the integrated ZTS + CNF cmserver?", options: ["ztscnfcmserver-0","ztscnfcmserver-1","ztscmserver pod","tconf pod"], answer: 2 },
+{ q: "105. Which command is used to access a cmserver pod?", options: ["ssh cmserver","oc exec –it <pod> -- bash","kubectl exec","docker attach"], answer: 1 },
+{ q: "106. Which command shows cmserver mapping to SBC VNFs?", options: ["cmcli getctrlinfo","oc get svc","netstat -an","confcli show"], answer: 0 },
+{ q: "107. What information does cmcli getctrlinfo display?", options: ["Pod logs","VNF ID and ports","CPU usage","Disk partitions"], answer: 1 },
+{ q: "108. Which tool can also retrieve cmserver info?", options: ["netconf_read","get_vnf_cminfo","confd_load","oc logs"], answer: 1 },
+{ q: "109. What is the default SSH port used to access the configurator?", options: ["22","2022","2024","3030"], answer: 2 },
+{ q: "110. What is the default username for configurator login?", options: ["admin","root","lss","cmuser"], answer: 2 },
+{ q: "111. Which command is used to display full configuration of a table?", options: ["show config","show full-config <TableName>","get table","display all"], answer: 1 },
+{ q: "112. What CLI input is used to modify an attribute?", options: ["set <Table>","<Table> <Attribute> <Value>","modify config","update param"], answer: 1 },
+{ q: "113. What is required after modifying configuration to apply changes?", options: ["save","commit","reload","apply"], answer: 1 },
+{ q: "114. How can you get possible table names in CLI?", options: ["help","?","list tables","show all"], answer: 1 },
+{ q: "115. What command helps find table IDs?", options: ["show ids","<TableName> ?","get id","list keys"], answer: 1 },
+{ q: "116. Which table example does not have a table ID?", options: ["PcscfProfileTable","PCSCFCallProcessing","MediaProfile","RoutingTable"], answer: 1 },
+{ q: "117. How do you access a specific record in a table?", options: ["Record <number>","select record","open record","show record"], answer: 0 },
+{ q: "118. How do you add a new record in a table?", options: ["add record","Record <new_number>","insert row","create entry"], answer: 1 },
+{ q: "119. What happens when a new record is created?", options: ["Empty values","Error occurs","Default values are populated","System restarts"], answer: 2 },
+{ q: "120. How do you delete a record via CLI?", options: ["delete record","remove <id>","no Record <number>","erase entry"], answer: 2 },
+{ q: "121. Which command dumps configuration data to XML?", options: ["confd_dump","confd_load -Fp","netconf_read","export config"], answer: 1 },
+{ q: "122. Where is the configuration dump typically stored?", options: ["/etc","/var","/tmp","/home"], answer: 2 },
+{ q: "123. Which file type is used for bulk provisioning?", options: [".json",".xml",".yaml",".cfg"], answer: 1 },
+{ q: "124. What does the -lm option do in confd_load?", options: ["Load logs","Merge configuration","Replace system","Delete data"], answer: 1 },
+{ q: "125. What does the -lr option do in confd_load?", options: ["Merge config","Replace config","Restart service","Rollback config"], answer: 1 },
+{ q: "126. What tool can verify configuration after changes?", options: ["netconf_read","kubectl logs","ps aux","ifconfig"], answer: 0 },
+{ q: "127. Which XML attribute is used to delete a record?", options: ["action=\"remove\"","mode=\"delete\"","operation=\"delete\"","delete=\"true\""], answer: 2 },
+{ q: "128. Where should XML files be placed before running confd_load?", options: ["/etc","/home","/tmp","/opt"], answer: 2 },
+{ q: "129. Which interface can also be used for provisioning besides CLI and XML?", options: ["REST API","ZTS GUI","SNMP","FTP"], answer: 1 },
+{ q: "130. Which logs are used for troubleshooting provisioning failures?", options: ["cmserver logs","tconf logs","system logs","kernel logs"], answer: 1 },
+
+
+{ q: "131. Which interface is used for SIP signaling between AFED and SC pods?", options: ["VXLAN","GRE","IPSec","HTTP"], answer: 1 },
+{ q: "132. Which component acts as the transcoding engine?", options: ["PIM","SC","MCM","CFED"], answer: 2 },
+{ q: "133. Which network provides DNS resolver functionality for SBC CNF pods?", options: ["External DNS","CoreDNS","PFED","AFED"], answer: 1 },
+{ q: "134. Which protocol is used for Diameter communication?", options: ["TCP","SCTP","UDP","HTTP"], answer: 1 },
+{ q: "135. How many IPs are required for a pair of BGC pods?", options: ["2","3","4","5"], answer: 1 },
+{ q: "136. What type of redundancy does DFED operate in?", options: ["N+K","ACT/ACT","ACT/STBY","Active only"], answer: 2 },
+{ q: "137. Which DFED pod establishes Diameter connections?", options: ["STBY only","ACT only","Both ACT and STBY","None"], answer: 1 },
+{ q: "138. How many interfaces can a DFED pod have?", options: ["2","3","4","5"], answer: 2 },
+{ q: "139. Which FED requires 2 IPs per VLAN?", options: ["CFED","PFED","AFED","DFED"], answer: 2 },
+{ q: "140. Which FED works in ACT/ACT mode?", options: ["AFED","PFED","DFED","HFED"], answer: 3 },
+{ q: "141. What is the purpose of floating IP in HFED?", options: ["Egress traffic","Ingress traffic","Logging","DNS resolution"], answer: 1 },
+{ q: "142. Which pods require only one IP each?", options: ["BGC","DFED","LIADM and CLIAGENT","CFED"], answer: 2 },
+{ q: "143. Internal signaling network supports which IP version?", options: ["IPv4 only","IPv6 only","Dual stack","None"], answer: 1 },
+{ q: "144. What CNI is used for dynamic IP allocation in internal signaling?", options: ["Flannel","Calico","Whereabouts","Weave"], answer: 2 },
+{ q: "145. Which network is used for RTP traffic between PIM and MCM?", options: ["Internal signaling","Internal media","OAM","HTTP"], answer: 1 },
+{ q: "146. What is the maximum combined number of PIM and MCM pods?", options: ["10","12","14","16"], answer: 3 },
+{ q: "147. In L2 internal media mode, what type of communication is used?", options: ["IP-based","Non-IP Ethernet","VXLAN","GRE"], answer: 1 },
+{ q: "148. What is required when using VXLAN for internal media on AWS?", options: ["GRE config","Multicast support","NAT","DNS proxy"], answer: 1 },
+{ q: "149. Which interface type requires SRIOV?", options: ["HTTP","Diameter","Signaling Untrusted","OAM"], answer: 2 },
+{ q: "150. Which interface does NOT require SRIOV?", options: ["Untrusted Media","Signaling Untrusted","H248","Internal Media"], answer: 2 },
+{ q: "151. What must be specified for SRIOV interfaces in Kubernetes?", options: ["IP address","Device pool name","Pod name","Subnet mask"], answer: 1 },
+{ q: "152. Which interface connects SBC CNF to NRF, BSF, and PCF?", options: ["CFED","HFED","DFED","AFED"], answer: 1 },
+{ q: "153. What transport type is used for internal media on AWS?", options: ["L2","VXLAN","GRE","IPSec"], answer: 1 },
+{ q: "154. What happens when DNS query times out?", options: ["Restart pod","Send DNS probes","Drop traffic","Switch to backup network"], answer: 1 },
+{ q: "155. How often are DNS probes sent during failure?", options: ["1s","2s","5s","10s"], answer: 1 },
+{ q: "156. What is used if DNS failure occurs but TTL is still valid?", options: ["External DNS","Cached entry","New lookup","Drop packets"], answer: 1 },
+{ q: "157. What is the recommended EXTENDED_TTL_INTERVAL for AWS?", options: ["24h","48h","72h","7 days"], answer: 3 },
+{ q: "158. Which Kubernetes service provides DNS resolution?", options: ["kube-proxy","CoreDNS","etcd","Ingress"], answer: 1 },
+{ q: "159. Which FED handles peering firewall functionality?", options: ["AFED","CFED","PFED","DFED"], answer: 2 },
+{ q: "160. Which component handles access firewall functionality?", options: ["PFED","AFED","CFED","HFED"], answer: 1 },
+
+{ q: "161. What architecture model is used by SBC CNF?", options: ["Monolithic","Microservices","Virtual machines","Serverless"], answer: 1 },
+{ q: "162. Which orchestration tool is used for SBC CNF deployments?", options: ["Docker Swarm","OpenStack","NCOM","Ansible"], answer: 2 },
+{ q: "163. Which component provides OAM functionality in SBC CNF?", options: ["CFED","ZTS","SC","PIM"], answer: 1 },
+{ q: "164. Which microservice implements SIP session control?", options: ["CFED","SC","AFED","DFED"], answer: 1 },
+{ q: "165. What is the role of AFED?", options: ["Media processing","Diameter routing","Firewall and load distribution","DNS resolution"], answer: 2 },
+{ q: "166. Which database allows SC to remain stateless?", options: ["Cache DB","Session DB","ZTS DB","Config DB"], answer: 1 },
+{ q: "167. Which component reassigns subscribers after SC failure?", options: ["CFED","AMC","BGC","HFED"], answer: 1 },
+{ q: "168. What protocol is used for internal communication with ZTS?", options: ["HTTP","SSH","gRPC/TLS","SNMP"], answer: 2 },
+{ q: "169. Which pod acts as H.248 server?", options: ["SCM","BGC","PIM","MCM"], answer: 1 },
+{ q: "170. What is the main function of DFED?", options: ["Firewall","Diameter proxy","Media transcoding","DNS resolution"], answer: 1 },
+{ q: "171. Which redundancy model is used by SC?", options: ["1+1","N+1","N+k all active","Simplex"], answer: 2 },
+{ q: "172. Which pods follow 1+1 Active/Standby redundancy?", options: ["SC","HFED","AFED/PFED/CFED","PIM"], answer: 2 },
+{ q: "173. Which component provides HTTP gateway for 5G SBI?", options: ["CFED","HFED","DFED","AMC"], answer: 1 },
+{ q: "174. What is the role of PIM?", options: ["Session control","Packet forwarding and media processing","Configuration management","DNS resolution"], answer: 1 },
+{ q: "175. Which component performs media transcoding?", options: ["SCM","MCM","PIM","BGC"], answer: 1 },
+{ q: "176. In CNF architecture, where are LI targets stored?", options: ["Session DB","Cache DB","Config DB","ZTS DB"], answer: 1 },
+{ q: "177. Which service is used for service discovery between pods?", options: ["DNS","Etcd","HTTP","Kafka"], answer: 1 },
+{ q: "178. What is the purpose of TCONF?", options: ["Traffic routing","Configuration proxy between ZTS and SBC","Media handling","Authentication"], answer: 1 },
+{ q: "179. Which network is used for internal pod communication?", options: ["VXLAN","GRE","Calico","IPSec"], answer: 2 },
+{ q: "180. What is a key cloud-native principle followed by SBC CNF?", options: ["Stateful monolith","Manual scaling","Stateless microservices","Single-node deployment"], answer: 2 },
+
+{ q: "181. Which methods can be used to install SBC CNF on OpenShift?", options: ["NCOM only","Helm only","NCOM and Helm","CLI only"], answer: 2 },
+{ q: "182. Before starting installation, what must be prepared?", options: ["Database schema","Artifact and ZTS configuration files","Network topology only","Helm charts only"], answer: 1 },
+{ q: "183. Which repository is used in the training for chart storage?", options: ["Docker Hub","GitHub","Harbor","Artifactory"], answer: 2 },
+{ q: "184. Which command retrieves the OpenShift internal image registry route?", options: ["oc get pods","oc get route","kubectl get svc","helm repo list"], answer: 1 },
+{ q: "185. Which script is used for ZTS image onboarding?", options: ["install_zts.sh","onboard_images_openshift.sh","zts_upload.sh","helm_install.sh"], answer: 1 },
+{ q: "186. Which script is used for SBC image onboarding?", options: ["sbc_install.sh","sbc_onboard_openshift_images.sh","onboard_sbc.sh","upload_sbc.sh"], answer: 1 },
+{ q: "187. Which command is used to add a Helm repository?", options: ["helm add repo","helm repo add","helm install repo","kubectl repo add"], answer: 1 },
+{ q: "188. What must be created first in Harbor before uploading charts?", options: ["User account","Namespace","Project","Certificate"], answer: 2 },
+{ q: "189. In NCOM, which resource type must be created for deployment?", options: ["VM resource","Container as a Service (CaaS)","Database resource","Network service"], answer: 1 },
+{ q: "190. What is the purpose of linking a repository to CaaS?", options: ["Enable DNS","Allow chart access for deployment","Configure firewall rules","Create pods"], answer: 1 },
+{ q: "191. Which command is used to label a Kubernetes namespace?", options: ["kubectl create ns","kubectl label ns","kubectl annotate ns","kubectl get ns"], answer: 1 },
+{ q: "192. What must be changed to bypass HTTP server usage for config upload?", options: ["set use_https_server=true","set use_https_server=false","disable TLS","enable ingress"], answer: 1 },
+{ q: "193. Which pod is used to upload configuration files to ZTS?", options: ["cmserver","ztslenvoylbf","cliagent","tconf"], answer: 1 },
+{ q: "194. Which resource type is required for backup/restore functionality with ZTS?", options: ["PVC","CRDs","Pods","Namespaces"], answer: 1 },
+{ q: "195. Who typically applies ClusterRoles and CRDs?", options: ["Application user","DevOps script","Infrastructure team","Database admin"], answer: 2 },
+{ q: "196. What command installs the sbc-board chart?", options: ["helm deploy sbc-board","helm install sbc-board","kubectl apply sbc-board","oc install sbc-board"], answer: 1 },
+{ q: "197. During Helm-based ZTS installation, which chart is deployed first (if required)?", options: ["cmdb","multuschart","crdb","ztsl"], answer: 1 },
+{ q: "198. What tool/script is used to perform post-install health checks?", options: ["helm check","oc health","sbc_check script","kubectl health"], answer: 2 },
+{ q: "199. What is a common cause of NCOM installation failure related to repository configuration?", options: ["Wrong namespace","Incorrect repo linkage to CaaS","Missing pod","Network timeout"], answer: 1 },
+{ q: "200. What is the main purpose of NetworkPolicy sbc-netinfra-k8s-api?", options: ["Control ingress traffic","Allow egress to Kubernetes API","Enable DNS resolution","Restrict pod scheduling"], answer: 1 },
+
+{ q: "201. Which CaaS platform is R&D certified for Model CN-B SBC CNF deployment?", options: ["AWS EKS","NCP (OpenShift)","VMWare","Docker Swarm"], answer: 1 },
+{ q: "202. Which container runtime is used in certified SBC CNF environments?", options: ["Docker","containerd","CRI-O","Podman"], answer: 1 },
+{ q: "203. Which orchestration version must be supported for SBC CNF installation?", options: ["Helm v2","Helm v3","Helm v1","Helm v4"], answer: 1 },
+{ q: "204. Why are Kubernetes node labels required in SBC CNF deployments?", options: ["For logging","To control scheduling based on network capabilities","For DNS resolution","For storage provisioning"], answer: 1 },
+{ q: "205. Which pods require SR-IOV and DPDK interfaces?", options: ["AFED/PFED/PIM","AMC/TCONF","CLIAGENT/BGC","CFED/DFED"], answer: 0 },
+{ q: "206. Which Pod Security Policy allows DPDK-based privileged mode?", options: ["restricted-psp","network-psp","dpdk-psp","default-psp"], answer: 2 },
+{ q: "207. What label key is used for Open Policy Agent constraints?", options: ["security_policy","opa_constraint","sbc_security_constraint","k8s_policy"], answer: 2 },
+{ q: "208. Which SCC deployment method automatically creates security context constraints?", options: ["Manual YAML","Helm sbc-board","kubectl apply","CLI script"], answer: 1 },
+{ q: "209. What CPU manager policy is required for SBC CPU pinning?", options: ["dynamic","none","static","shared"], answer: 2 },
+{ q: "210. Which pods require NUMA alignment using topology manager?", options: ["All pods","AFED/PFED/PIM/MCM","AMC/TCONF","CLIAGENT"], answer: 1 },
+{ q: "211. What QoS class do SBC pods typically belong to?", options: ["Burstable","BestEffort","Guaranteed","Custom"], answer: 2 },
+{ q: "212. What is the purpose of PriorityClass in SBC CNF?", options: ["Increase memory","Start critical pods first","Enable logging","Control storage"], answer: 1 },
+{ q: "213. Which NIC feature is required for SBC CNF networking?", options: ["Bonding only","SR-IOV","VXLAN","GRE only"], answer: 1 },
+{ q: "214. Which CNI allows attachment of multiple network interfaces to a pod?", options: ["Calico","Multus","Whereabouts","Host-local"], answer: 1 },
+{ q: "215. Which CNI is used for SR-IOV interface allocation?", options: ["ipvlan","multus","sriov-cni","host-device"], answer: 2 },
+{ q: "216. What protocol is used for SBC media internal communication?", options: ["IPSec","HTTP","L2 Ethernet (ECTP)","VXLAN"], answer: 2 },
+{ q: "217. Why must GRO be disabled on nodes running AFED/PFED?", options: ["To increase CPU","To prevent TCP checksum issues","To enable SRIOV","To improve storage"], answer: 1 },
+{ q: "218. Which kernel modules are required for GRE tunneling?", options: ["tcp_gre","ip_gre and ip6_gre","vxlan_gre","udp_gre"], answer: 1 },
+{ q: "219. Which kernel feature version is required by SBC CNF?", options: ["cgroups v2","cgroups v1","systemd only","none"], answer: 1 },
+{ q: "220. What is the default DNS service used by SBC CNF?", options: ["Bind9","CoreDNS","dnsmasq","Route53"], answer: 1 }
+
+];
+
+const quizDiv = document.getElementById("quiz");
+const summaryDiv = document.getElementById("summary");
+const topicSections = [
+  { title: "Topic 1: SBC CNF Architecture", questions: quizQuestions.slice(160, 180) },
+  { title: "Topic 2: SBC CNF Network Design", questions: quizQuestions.slice(130, 160) },
+  { title: "Topic 3: SBC CNF Cloud Infrastructure Requirements", questions: quizQuestions.slice(200, 210) },
+  { title: "Topic 4: SBC CNF Installation", questions: quizQuestions.slice(180, 200) },
+  { title: "Topic 5: SBC CNF Provisioning", questions: quizQuestions.slice(100, 130) },
+  { title: "Topic 6: SBC CNF Advanced Troubleshooting", questions: quizQuestions.slice(0, 100) },
+  { title: "Topic 7: SBC CNF L3 R25.7 Highlights", questions: quizQuestions.slice(210, 220) }
+];
+
+const selectedQuestions = [];
+const topicStats = Object.fromEntries(topicSections.map((section) => [section.title, { total: 0, correct: 0 }]));
+const answers = [];
+let currentQuestionIndex = 0;
+
+function buildQuestionSet() {
+  topicSections.forEach((section, sectionIndex) => {
+    const takeCount = sectionIndex === topicSections.length - 1 ? 2 : 3;
+    const shuffled = [...section.questions]
+      .filter((q) => q.answer !== null && typeof q.answer !== "undefined")
+      .sort(() => Math.random() - 0.5)
+      .slice(0, takeCount);
+
+    shuffled.forEach((q) => {
+      selectedQuestions.push({ ...q, topicTitle: section.title });
+    });
+  });
+}
+
+function renderQuestion() {
+  const question = selectedQuestions[currentQuestionIndex];
+  if (!question) return;
+
+  quizDiv.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "question";
+
+  const selectedValue = answers[currentQuestionIndex];
+  const progressText = `Question ${currentQuestionIndex + 1} of ${selectedQuestions.length}`;
+
+  let html = `
+    <div class="quiz-progress">${progressText}</div>
+    <div class="question-header"><span class="q-number">${currentQuestionIndex + 1}</span><p>${question.q}</p></div>
+    <div class="options">
+  `;
+
+  question.options.forEach((opt, i) => {
+    const checked = selectedValue === i ? "checked" : "";
+    html += `<label class="option"><input type="radio" name="currentAnswer" value="${i}" ${checked} onchange="updateNextButtonState()"><span>${opt}</span></label>`;
+  });
+
+  html += `</div><div class="nav-row"><button class="next-btn" onclick="goToNextQuestion()" ${selectedValue === undefined ? "disabled" : ""}>${currentQuestionIndex === selectedQuestions.length - 1 ? "Finish" : "Next"}</button></div>`;
+
+  card.innerHTML = html;
+  quizDiv.appendChild(card);
+  updateNextButtonState();
+}
+
+function updateNextButtonState() {
+  const button = document.querySelector('.next-btn');
+  if (!button) return;
+  const selectedValue = document.querySelector('input[name="currentAnswer"]:checked');
+  button.disabled = !selectedValue;
+}
+
+function goToNextQuestion() {
+  const selectedValue = document.querySelector('input[name="currentAnswer"]:checked');
+  if (!selectedValue) return;
+
+  const answerIndex = parseInt(selectedValue.value, 10);
+  answers[currentQuestionIndex] = answerIndex;
+
+  if (currentQuestionIndex === selectedQuestions.length - 1) {
+    renderSummary();
+    return;
+  }
+
+  currentQuestionIndex += 1;
+  renderQuestion();
+}
+
+function renderSummary() {
+  let correctCount = 0;
+  selectedQuestions.forEach((question, index) => {
+    const selectedValue = answers[index];
+    const isCorrect = selectedValue === question.answer;
+    const topicStat = topicStats[question.topicTitle];
+    topicStat.total += 1;
+    if (isCorrect) {
+      topicStat.correct += 1;
+      correctCount += 1;
+    }
+  });
+
+  const percent = Math.round((correctCount / selectedQuestions.length) * 100);
+  const rows = Object.entries(topicStats).map(([title, stat]) => {
+    const topicPercent = stat.total ? Math.round((stat.correct / stat.total) * 100) : 0;
+    return `<div class="summary-item"><span class="summary-label">${title}</span><span class="summary-value">${topicPercent}%</span></div>`;
+  }).join("");
+
+  const reviewRows = selectedQuestions.map((question, index) => {
+    const isCorrect = answers[index] === question.answer;
+    return `<div class="summary-item review-item" onclick="openReviewModal(${index})" data-question-index="${index}"><span class="summary-label">${index + 1}. ${question.q}</span><span class="summary-value">${isCorrect ? "Correct" : "Incorrect"}</span></div>`;
+  }).join("");
+
+  summaryDiv.innerHTML = `
+    <h3 class="summary-title">Exam Summary</h3>
+    <div class="summary-item"><span class="summary-label">Overall Score</span><span class="summary-value">${correctCount}/${selectedQuestions.length} (${percent}%)</span></div>
+    <h3 class="summary-title" style="margin-top: 12px;">Topic Improvement Summary</h3>
+    <div class="summary-list">${rows}</div>
+    <h3 class="summary-title" style="margin-top: 12px;">Review</h3>
+    <div class="summary-list">${reviewRows}</div>
+  `;
+  summaryDiv.hidden = false;
+  quizDiv.innerHTML = "";
+}
+
+function openReviewModal(questionIndex) {
+  const question = selectedQuestions[questionIndex];
+  const userAnswerIndex = answers[questionIndex];
+  const correctAnswerIndex = question.answer;
+  const isCorrect = userAnswerIndex === correctAnswerIndex;
+  
+  const userAnswer = question.options[userAnswerIndex];
+  const correctAnswer = question.options[correctAnswerIndex];
+  
+  const modal = document.getElementById('reviewModal');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  
+  title.textContent = `Question ${questionIndex + 1}`;
+  
+  let html = `
+    <p style="margin: 12px 0; font-weight: 500; color: var(--text); line-height: 1.5;">${question.q}</p>
+    <div class="answer-section">
+      <div class="answer-label">Your Answer</div>
+      <div class="answer-option user-answer" style="${isCorrect ? 'border-color: var(--success); background: #dcfce7; color: var(--success);' : ''}">${userAnswer}</div>
+    </div>
+  `;
+  
+  if (!isCorrect) {
+    html += `
+      <div class="answer-section">
+        <div class="answer-label">Correct Answer</div>
+        <div class="answer-option correct-answer">${correctAnswer}</div>
+      </div>
+    `;
+  }
+  
+  body.innerHTML = html;
+  modal.classList.add('active');
+}
+
+function closeReviewModal() {
+  const modal = document.getElementById('reviewModal');
+  modal.classList.remove('active');
+}
+
+// Close modal when clicking on overlay background
+document.addEventListener('click', function(event) {
+  const modal = document.getElementById('reviewModal');
+  if (event.target === modal) {
+    closeReviewModal();
+  }
+});
+
+// Close modal when pressing Escape key
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    closeReviewModal();
+  }
+});
+
+buildQuestionSet();
+renderQuestion();
+</script>
+
+</body>
+</html>
